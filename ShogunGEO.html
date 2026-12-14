@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+<title>กระดานเรขาคณิต</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@500&family=Sarabun:wght@400;600&display=swap">
+<style>
+/* layout: header / tool strip / option strip / drafting board fills the rest */
+:root{
+  --bg:#e7ecea; --panel:#f8faf9; --fg:#17302c; --muted:#5b716c; --line:#c9d5d1;
+  --accent:#0f7a68; --on-accent:#ffffff; --sel:#c4e8df; --mat:#b9ccc5; --paper:#fdfdfb;
+  --font-head:"Mitr","Sarabun",system-ui,sans-serif; --font-body:"Sarabun",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#101917; --panel:#182421; --fg:#e4eeeb; --muted:#93aaa4; --line:#2d403b;
+  --accent:#4cc2ab; --on-accent:#08201b; --sel:#1f4d43; --mat:#22332f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#101917; --panel:#182421; --fg:#e4eeeb; --muted:#93aaa4; --line:#2d403b;
+  --accent:#4cc2ab; --on-accent:#08201b; --sel:#1f4d43; --mat:#22332f; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;overflow:hidden}
+#app{height:100%;display:flex;flex-direction:column;gap:8px;padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+claude-header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+h1{font-family:var(--font-head);font-weight:500;font-size:19px;margin:0 auto 0 0}
+.strip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:none;padding-block:2px}
+.sep{width:1px;height:26px;background:var(--line);margin-inline:4px}
+button{font:600 14px var(--font-body);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 11px;cursor:pointer;min-height:36px;white-space:nowrap}
+button:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+button[aria-pressed="true"]{background:var(--sel);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+button.tool{width:44px;height:40px;padding:0;display:grid;place-items:center;flex:none}
+button.armed{background:#c92f2f;border-color:#c92f2f;color:#fff}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+input:disabled{opacity:.55}
+#cv:focus{outline:none}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+button:disabled{opacity:.4;cursor:default;border-color:var(--line)}
+.swatch{width:30px;height:30px;min-height:30px;border-radius:50%;padding:0;border:3px solid var(--panel);box-shadow:0 0 0 1px var(--line)}
+.swatch[aria-pressed="true"]{box-shadow:0 0 0 3px var(--accent)}
+input[type=number]{font:600 14px var(--font-body);width:76px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font-variant-numeric:tabular-nums}
+input[type=range]{accent-color:var(--accent);width:130px}
+input[type=color]{width:36px;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:2px}
+label.f{display:flex;gap:6px;align-items:center;color:var(--muted);white-space:nowrap}
+.group{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#stage{flex:1;min-height:0;position:relative;background:var(--mat);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;display:block}
+#stage.drop{outline:4px dashed var(--accent);outline-offset:-8px}
+#zoom{position:absolute;right:8px;bottom:8px;display:flex;gap:4px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+#zoom button.tool{width:40px;height:34px;min-height:34px}
+#zoomPct{min-width:60px;min-height:34px;padding:0 6px;font-variant-numeric:tabular-nums}
+#hint{margin:0;color:var(--muted);font-size:13px;min-height:1.5em;line-height:1.5;flex:none}
+@media (max-width:600px){
+  #app{gap:5px}
+  h1{flex-basis:100%;font-size:17px}
+  button{font-size:13px;padding:5px 8px;min-height:34px}
+  button.tool{width:38px;height:36px}
+  .ic{width:22px;height:22px}
+  .swatch{width:28px;height:28px;min-height:28px;padding:0}
+  .sep{display:none}
+  input[type=range]{width:90px}
+  #hint{font-size:12px}
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M5 3l14 9-6 1 3.5 6.5-3 1.5L10 14.5 5 19z"/></symbol>
+  <symbol id="i-zoomin" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5M7.5 10.5h6M10.5 7.5v6"/></symbol>
+  <symbol id="i-zoomout" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5M7.5 10.5h6"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M13 6H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-7"/><path d="M4 18l4.5-5 3.5 4 2-2 3 3"/><path d="M19 2v7M15.5 5.5h7"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1.2-4.8L16 4.4a2 2 0 0 1 2.8 0l.8.8a2 2 0 0 1 0 2.8L8.8 18.8z" fill="#f2c14e"/><path d="M4 20l1.2-4.8 3.6 3.6z" fill="#e8b98a"/><path d="M14 6.4l3.6 3.6"/></symbol>
+  <symbol id="i-line" viewBox="0 0 24 24"><path d="M6 18 18 6"/><circle cx="5" cy="19" r="2.3" fill="#4cc2ab"/><circle cx="19" cy="5" r="2.3" fill="#4cc2ab"/></symbol>
+  <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></symbol>
+  <symbol id="i-erase" viewBox="0 0 24 24"><path d="M8.5 20l-4.7-4.7a1.8 1.8 0 0 1 0-2.6l8.9-8.9a1.8 1.8 0 0 1 2.6 0l4.9 4.9a1.8 1.8 0 0 1 0 2.6L11.5 20z" fill="#f49ab0"/><path d="M8 8.6l7.4 7.4M8.5 20H21"/></symbol>
+  <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></symbol>
+  <symbol id="i-ruler" viewBox="0 0 24 24"><g transform="rotate(-35 12 12)"><rect x="1.5" y="8" width="21" height="8" rx="1" fill="#ffd24d"/><path d="M5 8v3M8.5 8v4.5M12 8v3M15.5 8v4.5M19 8v3" stroke="#3b2c00" stroke-width="1.2"/></g></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><path d="M12 2v3M11 9 5 21M13 9l5 10M7.5 15.5q4.5 2 9 0"/><path d="M18 19l1 2" stroke="#d9a441" stroke-width="3"/><circle cx="12" cy="7" r="2.5" fill="#d9a441"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-spin" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M18 2.5v4.3h-4.3"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-noimage" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8.5 9l7 6M15.5 9l-7 6" stroke="#d93636" stroke-width="2.4"/></symbol>
+  <symbol id="i-weight" viewBox="0 0 24 24"><path d="M4 5h16" stroke-width="1"/><path d="M4 11h16" stroke-width="2.6"/><path d="M4 18h16" stroke-width="4.6"/></symbol>
+  <symbol id="i-span" viewBox="0 0 24 24"><path d="M3 5v14M21 5v14M7 12h10M10 9l-3 3 3 3M14 9l3 3-3 3"/></symbol>
+  <symbol id="i-radius" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 12l6.4-6.4"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></symbol>
+  <symbol id="i-resize" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></symbol>
+</svg>
+
+<div id="app">
+  <claude-header>
+    <h1>กระดานเรขาคณิต</h1>
+    <button class="tool primary" id="btnUpload" title="อัปโหลดรูป" aria-label="อัปโหลดรูป"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg></button>
+    <button class="tool" id="btnUndo" title="ย้อนกลับ (Ctrl+Z)" aria-label="ย้อนกลับ (Ctrl+Z)"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg></button>
+    <button class="tool" id="btnRedo" title="ทำซ้ำ (Ctrl+Y)" aria-label="ทำซ้ำ (Ctrl+Y)"><svg class="ic" aria-hidden="true"><use href="#i-redo"/></svg></button>
+    <button class="tool" id="btnSave" title="บันทึกรูป" aria-label="บันทึกรูป"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg></button>
+    <input type="file" id="file" accept="image/*" hidden>
+  </claude-header>
+
+  <div class="strip" role="toolbar" aria-label="เครื่องมือ">
+    <button class="tool" data-tool="hand" aria-pressed="false" title="เมาส์ (มือเปล่า)" aria-label="เมาส์ (มือเปล่า)"><svg class="ic" aria-hidden="true"><use href="#i-hand"/></svg></button>
+    <button class="tool" data-tool="pen" aria-pressed="true" title="ปากกา" aria-label="ปากกา"><svg class="ic" aria-hidden="true"><use href="#i-pen"/></svg></button>
+    <button class="tool" data-tool="line" aria-pressed="false" title="เส้นตรง" aria-label="เส้นตรง"><svg class="ic" aria-hidden="true"><use href="#i-line"/></svg></button>
+    <button class="tool" data-tool="circle" aria-pressed="false" title="วงกลม" aria-label="วงกลม"><svg class="ic" aria-hidden="true"><use href="#i-circle"/></svg></button>
+    <button class="tool" data-tool="erase" aria-pressed="false" title="ยางลบ" aria-label="ยางลบ"><svg class="ic" aria-hidden="true"><use href="#i-erase"/></svg></button>
+    <button class="tool" data-tool="image" aria-pressed="false" id="toolImage" disabled title="ย้ายรูป" aria-label="ย้ายรูป"><svg class="ic" aria-hidden="true"><use href="#i-move"/></svg></button>
+    <span class="sep"></span>
+    <button class="tool" id="tgRuler" aria-pressed="true" title="ไม้บรรทัด" aria-label="ไม้บรรทัด"><svg class="ic" aria-hidden="true"><use href="#i-ruler"/></svg></button>
+    <button class="tool" id="tgCompass" aria-pressed="true" title="วงเวียน" aria-label="วงเวียน"><svg class="ic" aria-hidden="true"><use href="#i-compass"/></svg></button>
+    <button class="tool" id="tgGrid" aria-pressed="true" title="ตาราง 1 ซม." aria-label="ตาราง 1 ซม."><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg></button>
+    <button class="tool" id="btnClear" title="ล้างเส้นทั้งหมด" aria-label="ล้างเส้นทั้งหมด"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button>
+  </div>
+
+  <div class="strip">
+    <span class="group" id="swatches"></span>
+    <input type="color" id="custom" value="#7b2fbf" aria-label="เลือกสีเอง">
+    <label class="f" title="ขนาดเส้น"><svg class="ic" aria-hidden="true"><use href="#i-weight"/></svg> <input aria-label="ขนาดเส้น" type="range" id="width" min="1" max="20" value="5"></label>
+    <span class="group" id="optCompass">
+      <span class="sep"></span>
+      <label class="f" title="ระยะกางวงเวียน (รัศมี)"><svg class="ic" aria-hidden="true"><use href="#i-span"/></svg> <input aria-label="ระยะกางวงเวียน (รัศมี)" type="number" id="compassR" min="0.3" step="0.1"> ซม.</label>
+      <button class="tool" id="btnFull" title="วาดครบวง" aria-label="วาดครบวง"><svg class="ic" aria-hidden="true"><use href="#i-spin"/></svg></button>
+    </span>
+    <span class="group" id="optCircle" hidden>
+      <span class="sep"></span>
+      <label class="f" title="รัศมีวงกลม"><svg class="ic" aria-hidden="true"><use href="#i-radius"/></svg> <input aria-label="รัศมีวงกลม" type="number" id="circleR" min="0.2" step="0.1" value="3"> ซม.</label>
+    </span>
+    <span class="group" id="optImage" hidden>
+      <span class="sep"></span>
+      <label class="f" title="ขนาดรูป"><svg class="ic" aria-hidden="true"><use href="#i-resize"/></svg> <input aria-label="ขนาดรูป" type="range" id="imgScale" min="20" max="300" value="100"></label>
+      <button class="tool" id="btnRemoveImg" title="ลบรูป" aria-label="ลบรูป"><svg class="ic" aria-hidden="true"><use href="#i-noimage"/></svg></button>
+    </span>
+  </div>
+
+  <div id="stage"><canvas id="cv" tabindex="-1" aria-label="กระดานวาด"></canvas>
+    <div id="zoom" role="group" aria-label="ซูม">
+      <button class="tool" id="btnZoomOut" title="ซูมออก" aria-label="ซูมออก"><svg class="ic" aria-hidden="true"><use href="#i-zoomout"/></svg></button>
+      <button id="zoomPct" title="ดูเต็มกระดาน">50%</button>
+      <button class="tool" id="btnZoomIn" title="ซูมเข้า" aria-label="ซูมเข้า"><svg class="ic" aria-hidden="true"><use href="#i-zoomin"/></svg></button>
+    </div>
+  </div>
+  <p id="hint" role="status"></p>
+</div>
+
+<script>
+(() => {
+const CM = 40;               // world px per centimetre
+const RH = 58, PAD = 16;     // ruler height and end padding
+const TAU = Math.PI * 2;
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d'), stage = $('stage');
+
+let W = 0, H = 0;            // board size in world px
+let view = {s:1, x:0, y:0}, dpr = 1;
+let zoom = 1, center = [0,0], box = [1,1];   // zoom is relative to fit-to-screen
+const pointers = new Map(); let pinch = null;
+const ZMIN = 1, ZMAX = 10, STEPS = [1,1.5,2,3,4,6,8,10];   // shown as zoom × 50%
+let tool = 'pen', color = '#1d2a33', width = 5, grid = true;
+let strokes = [], undoStack = [], redoStack = [];
+let image = null;            // {el, x, y, w, h, bw, bh}
+let draft = null, drag = null, anim = 0, touched = false;
+const ruler = {on:true, x:0, y:0, a:0, len:12};
+const comp  = {on:true, cx:0, cy:0, r:120, a:0, L:240, locked:false};
+
+const HINTS = {
+  hand:'มือเปล่า: จับวงเวียนและไม้บรรทัดโดยไม่วาด · ลากที่ว่างเพื่อเลื่อนกระดานที่ซูมอยู่',
+  pen:'ปากกา: ลากเพื่อวาด · ลากชิดขอบไม้บรรทัดจะได้เส้นตรงพร้อมความยาว',
+  line:'เส้นตรง: ลากจากจุดเริ่มไปจุดจบ · ลากชิดขอบไม้บรรทัดเพื่อวัดตามแนวไม้',
+  circle:'วงกลม: กดที่จุดศูนย์กลางแล้วลากออก · หรือแตะครั้งเดียวเพื่อวางตามรัศมีที่พิมพ์ไว้',
+  erase:'ยางลบ: แตะหรือลากผ่านเส้นที่ต้องการลบ',
+  image:'ย้ายรูป: ลากเพื่อย้ายรูป · ปรับขนาดที่แถบด้านบน'
+};
+const COMPASS_HINT = 'วงเวียน: ลากขาเข็มเพื่อย้าย · ลากขาดินสอเพื่อกาง · หมุนปุ่มด้านบนเพื่อวาด · แตะแม่กุญแจเพื่อล็อก';
+let flashTimer = 0;
+const LOCKED_HINT = 'วงเวียน (ล็อกระยะอยู่): ลากขาเข็มเพื่อย้าย · ลากขาดินสอเพื่อหันทิศ · หมุนปุ่มเขียวเพื่อวาด · แตะแม่กุญแจเพื่อปลดล็อก';
+function setHint(){ $('hint').textContent = HINTS[tool] + (comp.on && tool !== 'image' ? ' | ' + (comp.locked ? LOCKED_HINT : COMPASS_HINT) : ''); }
+function flash(msg){ clearTimeout(flashTimer); $('hint').textContent = msg; flashTimer = setTimeout(setHint, 3500); }
+
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const wrap = d => Math.atan2(Math.sin(d), Math.cos(d));
+const dist = (ax,ay,bx,by) => Math.hypot(ax-bx, ay-by);
+const fmt = px => (px/CM).toFixed(1);
+function segDist(px,py,ax,ay,bx,by){
+  const dx=bx-ax, dy=by-ay, l=dx*dx+dy*dy;
+  const t = l ? clamp(((px-ax)*dx+(py-ay)*dy)/l, 0, 1) : 0;
+  return dist(px,py,ax+t*dx,ay+t*dy);
+}
+
+/* ---------- board and view ---------- */
+function placeTools(){
+  ruler.len = clamp(Math.floor(W*0.65/CM), 8, 30);
+  ruler.a = 0;
+  ruler.x = (W - ruler.len*CM)/2 - 16;
+  comp.L = clamp(Math.min(W,H)*0.3, 150, 320);
+  if (!comp.locked) comp.r = Math.min(4*CM, comp.L*1.2);
+  comp.a = 0;
+  comp.cx = W/2 - comp.r/2;
+  comp.cy = Math.max(comp.L + 70, H*0.55);
+  ruler.y = Math.min(H - RH - 90, comp.cy + 5*CM);
+  syncCompassInput();
+}
+function resize(){
+  const rect = stage.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(rect.width*dpr); cv.height = Math.round(rect.height*dpr);
+  box = [rect.width, rect.height];
+  if (!strokes.length && !image && !touched){ W = rect.width*2; H = rect.height*2; zoom = 1; center = [W/2,H/2]; placeTools(); }
+  applyView();
+}
+function applyView(){
+  const s = Math.min(box[0]/W, box[1]/H)*zoom;
+  center = [W,H].map((size,i) => {
+    const half = box[i]/(2*s);
+    return half*2 >= size - 0.5 ? size/2 : clamp(center[i], half, size-half);
+  });
+  view = {s, x:box[0]/2 - center[0]*s, y:box[1]/2 - center[1]*s};
+  $('zoomPct').textContent = Math.round(zoom*50) + '%';
+  draw();
+}
+// change zoom while the board point `world` stays under the screen point `at`
+function zoomTo(z, at = [box[0]/2, box[1]/2], world){
+  world = world || [(at[0]-view.x)/view.s, (at[1]-view.y)/view.s];
+  zoom = clamp(z, ZMIN, ZMAX);
+  if (zoom < 1.02) zoom = 1;
+  const s = Math.min(box[0]/W, box[1]/H)*zoom;
+  center = [world[0] - (at[0]-box[0]/2)/s, world[1] - (at[1]-box[1]/2)/s];
+  touched = true;
+  applyView();
+}
+function resetZoom(){ zoom = 1; center = [W/2,H/2]; applyView(); }
+
+/* ---------- drawing ---------- */
+function paintStroke(g, k){
+  g.save();
+  g.strokeStyle = k.color; g.fillStyle = k.color; g.lineWidth = k.width;
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  g.beginPath();
+  if (k.type === 'path'){
+    const p = k.pts;
+    g.moveTo(p[0][0], p[0][1]);
+    if (p.length === 1) g.lineTo(p[0][0]+0.1, p[0][1]);
+    for (let i=1;i<p.length;i++) g.lineTo(p[i][0], p[i][1]);
+    g.stroke();
+  } else if (k.type === 'line'){
+    g.moveTo(k.x1,k.y1); g.lineTo(k.x2,k.y2); g.stroke();
+  } else if (k.type === 'circle'){
+    g.arc(k.cx,k.cy,k.r,0,TAU); g.stroke();
+    g.beginPath(); g.arc(k.cx,k.cy,Math.max(2,k.width*0.8),0,TAU); g.fill();
+  } else if (k.type === 'arc'){
+    // a sweep of exactly 360° from a non-zero start can round to an empty arc
+    if (k.to - k.from >= TAU - 0.001) g.arc(k.cx,k.cy,k.r,0,TAU);
+    else g.arc(k.cx,k.cy,k.r,k.from,k.to);
+    g.stroke();
+    g.beginPath(); g.arc(k.cx,k.cy,Math.max(2,k.width*0.8),0,TAU); g.fill();
+  }
+  g.restore();
+}
+function paintPaper(g, [x0,y0,x1,y1], lw){
+  g.fillStyle = '#fdfdfb'; g.fillRect(x0,y0,x1-x0,y1-y0);
+  if (image) g.drawImage(image.el, image.x, image.y, image.w, image.h);
+  if (grid){
+    g.save(); g.strokeStyle = 'rgba(40,110,130,.18)'; g.lineWidth = lw; g.beginPath();
+    for (let x=Math.ceil(x0/CM)*CM; x<x1; x+=CM){ g.moveTo(x,y0); g.lineTo(x,y1); }
+    for (let y=Math.ceil(y0/CM)*CM; y<y1; y+=CM){ g.moveTo(x0,y); g.lineTo(x1,y); }
+    g.stroke(); g.restore();
+  }
+}
+function visible(){ return [-view.x/view.s, -view.y/view.s, (box[0]-view.x)/view.s, (box[1]-view.y)/view.s]; }
+const ts = () => 1/Math.min(1, view.s);              // keeps labels and hit areas readable when zoomed out
+const hk = () => clamp(0.85/view.s, 1, 1.7);         // handle enlargement when zoomed out
+function tag(text, x, y){
+  ctx.save();
+  const k = ts(), [x0,y0,x1,y1] = visible();
+  ctx.font = `600 ${14*k}px Sarabun, sans-serif`;
+  const w = ctx.measureText(text).width + 16*k;
+  x = clamp(x, x0+w/2+4, Math.max(x0+w/2+4, x1-w/2-4)); y = clamp(y, y0+16*k, y1-16*k);
+  ctx.fillStyle = 'rgba(18,40,36,.9)';
+  ctx.beginPath(); ctx.rect(x-w/2, y-13*k, w, 26*k); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, x, y+k);
+  ctx.restore();
+}
+function drawRuler(){
+  const L = ruler.len*CM;
+  ctx.save();
+  ctx.translate(ruler.x, ruler.y); ctx.rotate(ruler.a);
+  ctx.fillStyle = 'rgba(255,205,70,.55)'; ctx.strokeStyle = 'rgba(120,85,0,.75)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.rect(-PAD,0,L+PAD*2,RH); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = '#3b2c00'; ctx.fillStyle = '#3b2c00';
+  const fs = clamp(10/view.s, 12, 20);
+  ctx.font = `600 ${fs}px Sarabun, sans-serif`; ctx.textAlign = 'center';
+  ctx.beginPath();
+  for (let mm=0; mm<=ruler.len*10; mm++){
+    const x = mm*CM/10, t = mm%10===0 ? 15 : mm%5===0 ? 11 : 6;
+    ctx.moveTo(x,0); ctx.lineTo(x,t);
+  }
+  ctx.lineWidth = 1; ctx.stroke();
+  for (let c=0;c<=ruler.len;c++) ctx.fillText(c, c*CM, 17 + fs*0.85);
+  ctx.textAlign = 'left'; ctx.fillText('ซม.', 4, RH-5);
+  // rotate handle
+  const hx = L+PAD+28, hy = RH/2, k = hk();
+  ctx.beginPath(); ctx.moveTo(L+PAD,hy); ctx.lineTo(hx,hy); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(hx,hy,14*k,0,TAU); ctx.fill(); ctx.lineWidth = 2; ctx.stroke();
+  ctx.beginPath(); ctx.arc(hx,hy,6.5*k,-0.6,4.4); ctx.stroke();
+  ctx.restore();
+}
+function compassGeom(){
+  const {cx,cy,r,a,L} = comp;
+  const px = cx + r*Math.cos(a), py = cy + r*Math.sin(a);
+  const nx = Math.sin(a), ny = -Math.cos(a);
+  const h = Math.sqrt(Math.max(0, L*L - (r/2)*(r/2)));
+  const hx = (cx+px)/2 + nx*h, hy = (cy+py)/2 + ny*h;
+  return {px,py,nx,ny,hx,hy, kx:hx+nx*34, ky:hy+ny*34, lockX:(cx+px)/2+nx*h/2, lockY:(cy+py)/2+ny*h/2};
+}
+function leg(x1,y1,x2,y2,w,c){ ctx.strokeStyle=c; ctx.lineWidth=w; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); }
+function drawPadlock(x,y,locked){
+  ctx.save(); ctx.translate(x,y); ctx.scale(hk(),hk());
+  ctx.fillStyle = locked ? '#f2c14e' : '#fff'; ctx.strokeStyle = locked ? '#6b4d0c' : '#3f5158'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(0,0,16,0,TAU); ctx.fill(); ctx.stroke();
+  ctx.lineCap = 'round'; ctx.beginPath();
+  ctx.moveTo(-4,0); ctx.lineTo(-4,-4); ctx.arc(0,-4,4,Math.PI,TAU); ctx.lineTo(4, locked ? 0 : -3); ctx.stroke();
+  ctx.fillStyle = ctx.strokeStyle; ctx.fillRect(-7,0,14,9);
+  ctx.restore();
+}
+function toggleLock(){
+  comp.locked = !comp.locked; touched = true;
+  $('compassR').disabled = comp.locked;
+  flash(comp.locked ? 'ล็อกระยะกางไว้ที่ ' + fmt(comp.r) + ' ซม.' : 'ปลดล็อกระยะกางแล้ว');
+  draw();
+}
+function drawCompass(){
+  const g = compassGeom(), {cx,cy,r} = comp;
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.setLineDash([5,7]); ctx.strokeStyle = 'rgba(15,122,104,.55)'; ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,TAU); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(g.px,g.py); ctx.stroke();
+  ctx.setLineDash([]);
+  const at = (x,y,t) => [x+(g.hx-x)*t, y+(g.hy-y)*t];
+  // needle leg
+  let [ax,ay] = at(cx,cy,0.12);
+  leg(cx,cy,ax,ay,2,'#333c40');
+  leg(ax,ay,g.hx,g.hy,11,'#56666d'); leg(ax,ay,g.hx,g.hy,5,'#aebcc2');
+  // pencil leg
+  const [tx,ty] = at(g.px,g.py,0.08), [bx,by] = at(g.px,g.py,0.3);
+  leg(g.px,g.py,tx,ty,3,color);
+  leg(tx,ty,bx,by,9,'#d9a441');
+  leg(bx,by,g.hx,g.hy,11,'#56666d'); leg(bx,by,g.hx,g.hy,5,'#aebcc2');
+  // hinge and grip
+  leg(g.hx,g.hy,g.kx,g.ky,9,'#56666d');
+  ctx.fillStyle = '#c99a3d'; ctx.beginPath(); ctx.arc(g.hx,g.hy,11,0,TAU); ctx.fill();
+  ctx.fillStyle = '#5a4210'; ctx.beginPath(); ctx.arc(g.hx,g.hy,4,0,TAU); ctx.fill();
+  ctx.fillStyle = '#0f7a68'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(g.kx,g.ky,18*hk(),0,TAU); ctx.fill(); ctx.stroke();
+  ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(g.kx,g.ky,8*hk(),-0.4,4.6); ctx.stroke();
+  // crossbar with the padlock button: brass when locked
+  const [lx,ly] = at(cx,cy,0.5), [rx,ry] = at(g.px,g.py,0.5);
+  leg(lx,ly,rx,ry,6, comp.locked ? '#8a6516' : '#7d8c92'); leg(lx,ly,rx,ry,3, comp.locked ? '#e6bd5c' : '#c5d0d4');
+  drawPadlock(g.lockX, g.lockY, comp.locked);
+  // grab points
+  for (const [x,y] of [[cx,cy],[g.px,g.py]]){
+    ctx.strokeStyle = 'rgba(15,122,104,.9)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(x,y,10*hk(),0,TAU); ctx.stroke();
+  }
+  ctx.restore();
+  tag((comp.locked ? 'ล็อก ' : '') + 'r = ' + fmt(r) + ' ซม.', (cx+g.px)/2 - g.nx*20*ts(), (cy+g.py)/2 - g.ny*20*ts());
+}
+function draw(){
+  ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.setTransform(dpr*view.s,0,0,dpr*view.s,dpr*view.x,dpr*view.y);
+  paintPaper(ctx, visible(), ts());
+  ctx.save();
+  strokes.forEach(k => paintStroke(ctx,k));
+  if (draft) paintStroke(ctx,draft);
+  if (!image && !strokes.length && !draft){
+    const [,top] = visible();
+    ctx.fillStyle = '#6d827d'; ctx.font = `600 ${16*ts()}px Sarabun, sans-serif`; ctx.textAlign = 'center';
+    ctx.fillText('กดปุ่มเพิ่มรูปด้านบน หรือลากรูปมาวางที่นี่', W/2, top + 30*ts());
+  }
+  ctx.restore();
+  if (ruler.on) drawRuler();
+  if (comp.on) drawCompass();
+  if (draft && draft.type === 'circle') tag('รัศมี ' + fmt(draft.r) + ' ซม.', draft.cx, draft.cy + 24);
+  if (draft && draft.type === 'line') tag(fmt(dist(draft.x1,draft.y1,draft.x2,draft.y2)) + ' ซม.', draft.x2, draft.y2 - 30);
+  if (drag && drag.mode === 'spin') { const g = compassGeom(); tag('หมุนแล้ว ' + Math.round((drag.hi-drag.lo)*180/Math.PI) + '°', g.kx, g.ky - 34); }
+  if (drag && drag.mode === 'rrot') tag(((Math.round(-ruler.a*180/Math.PI)%360+360)%360) + '°', drag.center[0], drag.center[1] - 48);
+}
+
+/* ---------- history ---------- */
+function commit(next){
+  undoStack.push(strokes); if (undoStack.length > 200) undoStack.shift();
+  strokes = next; redoStack = []; syncButtons();
+}
+function syncButtons(){ $('btnUndo').disabled = !undoStack.length; $('btnRedo').disabled = !redoStack.length; }
+function undo(){ if (!undoStack.length) return; redoStack.push(strokes); strokes = undoStack.pop(); syncButtons(); draw(); }
+function redo(){ if (!redoStack.length) return; undoStack.push(strokes); strokes = redoStack.pop(); syncButtons(); draw(); }
+
+/* ---------- pointer ---------- */
+function toWorld(e){
+  const b = cv.getBoundingClientRect();
+  return [(e.clientX - b.left - view.x)/view.s, (e.clientY - b.top - view.y)/view.s];
+}
+function rulerLocal(x,y){
+  const dx=x-ruler.x, dy=y-ruler.y, c=Math.cos(ruler.a), s=Math.sin(ruler.a);
+  return [dx*c+dy*s, -dx*s+dy*c];
+}
+function rulerWorld(u,v){
+  const c=Math.cos(ruler.a), s=Math.sin(ruler.a);
+  return [ruler.x+u*c-v*s, ruler.y+u*s+v*c];
+}
+function hitCompass(x,y){
+  if (!comp.on) return null;
+  const g = compassGeom(), t = 22/Math.min(1,view.s);
+  if (dist(x,y,g.lockX,g.lockY) < Math.max(17, t-4)) return 'lock';
+  if (dist(x,y,g.kx,g.ky) < t+4 || dist(x,y,g.hx,g.hy) < 16) return 'spin';
+  const dp = dist(x,y,g.px,g.py), dn = dist(x,y,comp.cx,comp.cy);
+  if (dp < t && dp <= dn) return 'open';
+  if (dn < t) return 'move';
+  if (segDist(x,y,g.px,g.py,g.hx,g.hy) < 14*ts()) return 'open';
+  if (segDist(x,y,comp.cx,comp.cy,g.hx,g.hy) < 14*ts()) return 'move';
+  return null;
+}
+function eraseAt(x,y){
+  const t = 12/view.s;
+  const hit = k => {
+    const m = t + k.width/2;
+    if (k.type === 'path') return k.pts.some((p,i) => i ? segDist(x,y,...k.pts[i-1],...p) < m : dist(x,y,...p) < m);
+    if (k.type === 'line') return segDist(x,y,k.x1,k.y1,k.x2,k.y2) < m;
+    const onRing = Math.abs(dist(x,y,k.cx,k.cy)-k.r) < m;
+    if (k.type === 'circle') return onRing;
+    const rel = ((Math.atan2(y-k.cy,x-k.cx)-k.from)%TAU+TAU)%TAU;
+    return onRing && rel <= k.to-k.from + 0.05;
+  };
+  const next = strokes.filter(k => !hit(k));
+  if (next.length !== strokes.length){
+    if (!drag.changed){ commit(next); drag.changed = true; } else strokes = next;
+  }
+}
+
+function baseCursor(){ return tool === 'image' ? 'move' : tool === 'hand' ? (zoom > 1 ? 'grab' : 'default') : 'crosshair'; }
+function hoverCursor(x,y){
+  const c = hitCompass(x,y);
+  if (c) return c === 'lock' ? 'pointer' : 'grab';
+  if (ruler.on){
+    const [u,v] = rulerLocal(x,y), L = ruler.len*CM;
+    if (dist(u,v,L+PAD+28,RH/2) < 22/Math.min(1,view.s)) return 'grab';
+    const m = tool === 'pen' || tool === 'line' ? 6*ts() : 0;
+    if (tool !== 'image' && tool !== 'erase' && u >= -PAD && u <= L+PAD && v > m && v < RH-m) return 'grab';
+  }
+  return baseCursor();
+}
+function local(e){ const b = cv.getBoundingClientRect(); return [e.clientX-b.left, e.clientY-b.top]; }
+function pinchGeom(){
+  const [a,b] = [...pointers.values()];
+  return {d: Math.max(1, dist(...a,...b)), mid: [(a[0]+b[0])/2, (a[1]+b[1])/2]};
+}
+function startPinch(){
+  if (drag && drag.mode === 'spin') comp.a = drag.a0;
+  draft = null; drag = null;           // the first finger was the start of a pinch, not a stroke
+  const g = pinchGeom();
+  pinch = {d:g.d, z:zoom, world:[(g.mid[0]-view.x)/view.s, (g.mid[1]-view.y)/view.s]};
+  draw();
+}
+function startPan(e){
+  drag = {id:e.pointerId, mode:'pan', from:local(e), center:[...center]};
+  cv.style.cursor = 'grabbing';
+}
+cv.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'touch'){
+    if (e.isPrimary){ pointers.clear(); pinch = null; }
+    pointers.set(e.pointerId, local(e));
+    try { cv.setPointerCapture(e.pointerId); } catch {}
+    if (pointers.size === 2) return startPinch();
+    if (pointers.size > 2 || pinch) return;
+  }
+  if (drag || e.button > 1) return;
+  e.preventDefault();
+  try { cv.setPointerCapture(e.pointerId); } catch {}
+  if (e.button === 1) return startPan(e);
+  if (anim) return;
+  touched = true;
+  window.focus(); cv.focus({preventScroll:true});   // keyboard shortcuts need focus in the board
+  const [x,y] = toWorld(e), base = {id:e.pointerId, x0:x, y0:y};
+
+  const c = hitCompass(x,y);
+  if (c === 'lock') return toggleLock();
+  if (c){
+    const g = compassGeom();
+    if (c === 'spin') drag = {...base, mode:'spin', a0:comp.a, last:Math.atan2(y-comp.cy,x-comp.cx), cum:0, lo:0, hi:0};
+    else if (c === 'open') drag = {...base, mode:'open', p:[g.px,g.py]};
+    else drag = {...base, mode:'cmove', c:[comp.cx,comp.cy]};
+    return draw();
+  }
+  if (ruler.on){
+    const [u,v] = rulerLocal(x,y), L = ruler.len*CM;
+    if (dist(u,v,L+PAD+28,RH/2) < 22/Math.min(1,view.s)){
+      const center = rulerWorld(L/2, RH/2);
+      drag = {...base, mode:'rrot', center, off: ruler.a - Math.atan2(y-center[1],x-center[0])};
+      return draw();
+    }
+    const along = u >= -PAD && u <= L+PAD;
+    const drawing = tool === 'pen' || tool === 'line';
+    if (drawing && along && ((v >= -22*ts() && v <= 6*ts()) || (v >= RH-6*ts() && v <= RH+22*ts()))){
+      const edge = v < RH/2 ? 0 : RH, u0 = clamp(u,0,L);
+      const [sx,sy] = rulerWorld(u0,edge);
+      draft = {type:'line', x1:sx, y1:sy, x2:sx, y2:sy, color, width};
+      drag = {...base, mode:'snap', edge};
+      return draw();
+    }
+    if (along && v >= 0 && v <= RH && tool !== 'image' && tool !== 'erase'){
+      drag = {...base, mode:'rmove', p:[ruler.x,ruler.y]};
+      return draw();
+    }
+  }
+  if (tool === 'pen'){ draft = {type:'path', pts:[[x,y]], color, width}; drag = {...base, mode:'pen'}; }
+  else if (tool === 'line'){ draft = {type:'line', x1:x, y1:y, x2:x, y2:y, color, width}; drag = {...base, mode:'line'}; }
+  else if (tool === 'circle'){ draft = {type:'circle', cx:x, cy:y, r:0, color, width}; drag = {...base, mode:'circle'}; }
+  else if (tool === 'erase'){ drag = {...base, mode:'erase', changed:false}; eraseAt(x,y); }
+  else if (tool === 'image' && image){ drag = {...base, mode:'img', p:[image.x,image.y]}; }
+  else if (tool === 'hand') startPan(e);
+  draw();
+});
+
+cv.addEventListener('pointermove', e => {
+  if (pointers.has(e.pointerId)) pointers.set(e.pointerId, local(e));
+  if (pinch){
+    if (pointers.size >= 2){ const g = pinchGeom(); zoomTo(pinch.z*g.d/pinch.d, g.mid, pinch.world); }
+    return;
+  }
+  if (!drag){ if (e.pointerType === 'mouse') cv.style.cursor = hoverCursor(...toWorld(e)); return; }
+  if (e.pointerId !== drag.id) return;
+  if (['spin','open','cmove','rmove','rrot'].includes(drag.mode)) cv.style.cursor = 'grabbing';
+  if (drag.mode === 'pan'){
+    const at = local(e);
+    center = [drag.center[0] - (at[0]-drag.from[0])/view.s, drag.center[1] - (at[1]-drag.from[1])/view.s];
+    return applyView();
+  }
+  const [x,y] = toWorld(e), dx = x-drag.x0, dy = y-drag.y0;
+  switch (drag.mode){
+    case 'pen': draft.pts.push([x,y]); break;
+    case 'line': draft.x2 = x; draft.y2 = y; break;
+    case 'snap': { const u = clamp(rulerLocal(x,y)[0], 0, ruler.len*CM); [draft.x2,draft.y2] = rulerWorld(u,drag.edge); break; }
+    case 'circle': draft.r = dist(x,y,draft.cx,draft.cy); $('circleR').value = fmt(draft.r); break;
+    case 'erase': eraseAt(x,y); break;
+    case 'img': image.x = drag.p[0]+dx; image.y = drag.p[1]+dy; break;
+    case 'rmove': ruler.x = clamp(drag.p[0]+dx, -ruler.len*CM*0.6, W-20); ruler.y = clamp(drag.p[1]+dy, -20, H-20); break;
+    case 'rrot': {
+      let a = Math.atan2(y-drag.center[1], x-drag.center[0]) + drag.off;
+      const step = Math.PI/4, near = Math.round(a/step)*step;
+      if (Math.abs(a-near) < 0.04) a = near;
+      ruler.a = a;
+      const h = ruler.len*CM/2, v = RH/2;
+      ruler.x = drag.center[0] - (h*Math.cos(a) - v*Math.sin(a));
+      ruler.y = drag.center[1] - (h*Math.sin(a) + v*Math.cos(a));
+      break;
+    }
+    case 'cmove': comp.cx = clamp(drag.c[0]+dx, 0, W); comp.cy = clamp(drag.c[1]+dy, 0, H); break;
+    case 'open': {
+      const px = drag.p[0]+dx, py = drag.p[1]+dy;
+      if (!comp.locked) comp.r = clamp(dist(px,py,comp.cx,comp.cy), 12, comp.L*1.85);
+      comp.a = Math.atan2(py-comp.cy, px-comp.cx);
+      syncCompassInput(); break;
+    }
+    case 'spin': {
+      const t = Math.atan2(y-comp.cy, x-comp.cx), d = wrap(t-drag.last);
+      drag.last = t; drag.cum += d;
+      drag.lo = Math.min(drag.lo, drag.cum); drag.hi = Math.max(drag.hi, drag.cum);
+      if (drag.hi-drag.lo > TAU){ if (d > 0) drag.lo = drag.hi-TAU; else drag.hi = drag.lo+TAU; }
+      comp.a = drag.a0 + drag.cum;
+      draft = {type:'arc', cx:comp.cx, cy:comp.cy, r:comp.r, from:drag.a0+drag.lo, to:drag.a0+drag.hi, color, width};
+      break;
+    }
+  }
+  draw();
+});
+
+function end(e){
+  pointers.delete(e.pointerId);
+  if (pinch){ if (pointers.size < 2) pinch = null; return; }
+  if (!drag || e.pointerId !== drag.id) return;
+  const m = drag.mode;
+  if (draft){
+    let keep = true;
+    if (draft.type === 'line') keep = dist(draft.x1,draft.y1,draft.x2,draft.y2) > 3;
+    if (draft.type === 'arc') keep = draft.to - draft.from > 0.03;
+    if (draft.type === 'circle' && draft.r < 6/view.s){
+      const r = parseFloat($('circleR').value);
+      keep = r > 0 && e.type === 'pointerup'; draft.r = r*CM;
+    }
+    if (keep) commit([...strokes, draft]);
+  }
+  if (m === 'spin') comp.a = wrap(comp.a);
+  draft = null; drag = null; cv.style.cursor = hoverCursor(...toWorld(e)); draw();
+}
+cv.addEventListener('pointerup', end);
+cv.addEventListener('pointercancel', end);
+
+cv.addEventListener('wheel', e => {
+  e.preventDefault();
+  if (drag || pinch) return;
+  const delta = e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+  zoomTo(zoom*Math.exp(-delta*(e.ctrlKey ? 0.01 : 0.0015)), local(e));
+}, {passive:false});
+$('btnZoomIn').onclick = () => zoomTo(STEPS.find(z => z > zoom+0.01) || ZMAX);
+$('btnZoomOut').onclick = () => zoomTo([...STEPS].reverse().find(z => z < zoom-0.01) || ZMIN);
+$('zoomPct').onclick = resetZoom;
+
+/* ---------- controls ---------- */
+function setTool(t){
+  tool = t;
+  document.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === t));
+  $('optCircle').hidden = t !== 'circle';
+  $('optImage').hidden = t !== 'image';
+  cv.style.cursor = baseCursor();
+  setHint();
+}
+document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => setTool(b.dataset.tool));
+
+function toggle(btn, get, set){
+  $(btn).onclick = () => { set(!get()); $(btn).setAttribute('aria-pressed', get()); flash((get() ? 'เปิด' : 'ปิด') + $(btn).title); draw(); };
+}
+toggle('tgRuler', () => ruler.on, v => ruler.on = v);
+toggle('tgCompass', () => comp.on, v => { comp.on = v; $('optCompass').hidden = !v; });
+toggle('tgGrid', () => grid, v => grid = v);
+
+const COLORS = [['#1d2a33','ดำ'],['#d93636','แดง'],['#1668c9','น้ำเงิน'],['#168a4a','เขียว']];
+function setColor(c){
+  color = c;
+  document.querySelectorAll('.swatch').forEach(s => s.setAttribute('aria-pressed', s.dataset.c === c));
+  draw();
+}
+for (const [c,name] of COLORS){
+  const b = document.createElement('button');
+  b.className = 'swatch'; b.dataset.c = c; b.style.background = c;
+  b.setAttribute('aria-label','สี'+name); b.setAttribute('aria-pressed', c === color);
+  b.onclick = () => setColor(c);
+  $('swatches').appendChild(b);
+}
+$('custom').oninput = e => setColor(e.target.value);
+$('width').oninput = e => width = +e.target.value;
+
+function syncCompassInput(){
+  if (document.activeElement !== $('compassR')) $('compassR').value = fmt(comp.r);
+  $('compassR').max = fmt(comp.L*1.85);
+}
+$('compassR').oninput = e => {
+  const v = parseFloat(e.target.value);
+  if (v > 0){ comp.r = clamp(v*CM, 12, comp.L*1.85); draw(); }
+};
+$('compassR').onchange = e => {
+  const v = parseFloat(e.target.value);
+  if (v*CM > comp.L*1.85) flash('วงเวียนกางได้สูงสุด ' + fmt(comp.L*1.85) + ' ซม. บนจอนี้ · ใช้เครื่องมือวงกลมถ้าต้องการใหญ่กว่านี้');
+  e.target.value = fmt(comp.r);
+};
+
+$('btnFull').onclick = () => {
+  if (anim || drag) return;
+  const a0 = comp.a, k = {type:'arc', cx:comp.cx, cy:comp.cy, r:comp.r, from:a0, to:a0, color, width};
+  const finish = () => { anim = 0; draft = null; k.to = a0+TAU; comp.a = a0; commit([...strokes,k]); draw(); };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return finish();
+  const t0 = performance.now();
+  const step = now => {
+    const t = clamp((now-t0)/1200, 0, 1);
+    k.to = a0 + TAU*t; comp.a = k.to; draft = k; draw();
+    if (t < 1) anim = requestAnimationFrame(step); else finish();
+  };
+  anim = requestAnimationFrame(step);
+};
+
+$('btnUndo').onclick = undo;
+$('btnRedo').onclick = redo;
+let clearArmed = 0;
+function disarmClear(){ clearTimeout(clearArmed); clearArmed = 0; $('btnClear').classList.remove('armed'); }
+$('btnClear').onclick = () => {
+  if (anim || !strokes.length) return;
+  if (!clearArmed){
+    $('btnClear').classList.add('armed');
+    flash('กดถังขยะอีกครั้งเพื่อล้างเส้นทั้งหมด');
+    clearArmed = setTimeout(disarmClear, 3000);
+    return;
+  }
+  disarmClear(); commit([]); setHint(); draw();
+};
+// Thai keyboard layout reports the Z key as "ผ", so fall back to the physical key
+addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+  let k = e.key.toLowerCase();
+  if (!/^[a-z]$/.test(k)) k = e.code.replace('Key','').toLowerCase();
+  if (k !== 'z' && k !== 'y') return;
+  e.preventDefault();
+  if (anim || drag) return;
+  if (k === 'y' || e.shiftKey) redo(); else undo();
+});
+
+/* ---------- image ---------- */
+function loadImage(file){
+  if (!file) return;
+  if (!file.type.startsWith('image/')) return flash('ไฟล์นี้ไม่ใช่รูปภาพ เลือกไฟล์ JPG, PNG, GIF หรือ WebP');
+  const url = URL.createObjectURL(file), el = new Image();
+  el.onload = () => {
+    if (!strokes.length){ const b = stage.getBoundingClientRect(); W = b.width*2; H = b.height*2; }
+    const iw = el.naturalWidth || 600, ih = el.naturalHeight || 450;
+    const f = Math.min(W*0.96/iw, H*0.96/ih);
+    const bw = iw*f, bh = ih*f;
+    image = {el, bw, bh, w:bw, h:bh, x:(W-bw)/2, y:(H-bh)/2};
+    $('imgScale').value = 100; $('toolImage').disabled = false;
+    zoom = 1; center = [W/2,H/2]; resize(); flash('ใส่รูปแล้ว · กดปุ่มลูกศรสี่ทิศเพื่อเลื่อนหรือปรับขนาด');
+  };
+  el.onerror = () => { URL.revokeObjectURL(url); flash('เปิดรูปนี้ไม่ได้ ลองบันทึกเป็น JPG หรือ PNG แล้วอัปโหลดใหม่'); };
+  el.src = url;
+}
+$('btnUpload').onclick = () => $('file').click();
+$('file').onchange = e => { loadImage(e.target.files[0]); e.target.value = ''; };
+$('imgScale').oninput = e => {
+  if (!image) return;
+  const f = e.target.value/100, mx = image.x+image.w/2, my = image.y+image.h/2;
+  image.w = image.bw*f; image.h = image.bh*f; image.x = mx-image.w/2; image.y = my-image.h/2;
+  draw();
+};
+$('btnRemoveImg').onclick = () => { image = null; $('toolImage').disabled = true; setTool('pen'); draw(); };
+addEventListener('dragover', e => { e.preventDefault(); stage.classList.add('drop'); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) stage.classList.remove('drop'); });
+addEventListener('drop', e => { e.preventDefault(); stage.classList.remove('drop'); loadImage(e.dataTransfer.files[0]); });
+addEventListener('paste', e => {
+  const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/'));
+  if (f) loadImage(f);
+});
+
+/* ---------- save ---------- */
+function exportBlob(){
+  let x0 = 0, y0 = 0, x1 = W, y1 = H;
+  const add = (x,y,m) => { x0 = Math.min(x0,x-m); y0 = Math.min(y0,y-m); x1 = Math.max(x1,x+m); y1 = Math.max(y1,y+m); };
+  for (const k of strokes){
+    if (k.type === 'path') k.pts.forEach(q => add(q[0],q[1],k.width));
+    else if (k.type === 'line'){ add(k.x1,k.y1,k.width); add(k.x2,k.y2,k.width); }
+    else add(k.cx,k.cy,k.r+k.width);
+  }
+  const f = Math.min(2, 4096/Math.max(x1-x0, y1-y0));
+  const c = document.createElement('canvas'); c.width = Math.round((x1-x0)*f); c.height = Math.round((y1-y0)*f);
+  const g = c.getContext('2d'); g.scale(f,f); g.translate(-x0,-y0);
+  paintPaper(g, [x0,y0,x1,y1], 1); strokes.forEach(k => paintStroke(g,k));
+  return new Promise(res => c.toBlob(res, 'image/png'));
+}
+let downloads = null;
+const inViewer = !!window.claude?.use;
+if (inViewer){
+  $('btnSave').hidden = true;
+  window.claude.use('downloads').then(d => { downloads = d; $('btnSave').hidden = !d; });
+}
+$('btnSave').onclick = async () => {
+  const blob = await exportBlob();
+  if (!blob) return flash('สร้างรูปไม่สำเร็จ ลองอีกครั้ง');
+  const filename = 'geometry-board.png';
+  if (downloads){
+    try { await downloads.save({filename, data:blob}); flash('บันทึกรูปแล้ว'); }
+    catch (err){ flash(err?.code === 'declined' ? 'ยกเลิกการบันทึก' : 'บันทึกรูปไม่ได้ในหน้านี้ ลองอีกครั้ง'); }
+  } else if (!inViewer){
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+};
+
+syncButtons(); setHint();
+new ResizeObserver(resize).observe(stage);
+document.fonts?.ready.then(draw);
+})();
+</script>
+</body>
+</html>
